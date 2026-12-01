@@ -25,12 +25,12 @@ Chrome MCP などのブラウザ自動操作で UI を確認するとき、URL �
 ### 2 種類のシナリオ
 
 - **props 直描画** (`empty` / `typical` / `large` / `visibility`): DB を触らない。
-  公開トップページのコンポーネント `TopPage` に、種から作った props を渡して描く。
+  公開トップページの部品 `TopPage` に、種から作った props を渡して描く。
   本番でも安全なので常に有効。JSON の `props` に描画に使った props がそのまま入る。
 - **DB に撒く** (`admin-*`): 一覧の島 (RepoList) や編集の島は行の id で API を叩くので、
   本物の行が要る。架空の owner `scenario-<name>-<6 文字乱数>` (scope) 配下に行を足して
   から移動する。認証なしの GET で DB に書く口なので、**`SCENARIOS_ENABLED=1`
-  (wrangler の vars か `.dev.vars`) か vite の dev サーバのときだけ有効**。本番では
+  (worker の vars かローカルの `.env`) か vite の dev サーバのときだけ有効**。本番では
   403 を返し、一覧ページにも「無効」と出る。
 
 `admin-*` は `/admin` 配下 (か管理画面の島) へ移動するので、本番で有効にした場合は
@@ -112,3 +112,10 @@ curl -X DELETE http://localhost:5173/__scenarios/scopes/scenario-admin-list-k3j9
   `render.ts` が種 → props、`app.tsx` が Hono の sub app、各 `<name>.ts` が種。
 - `app/routes/__scenarios/index.tsx` は sub app を mount するだけ。
 - テストは `app/scenarios/__tests__/scenarios.test.ts` と `app/lib/__tests__/top-page.test.ts`。
+
+## 置き場所
+
+Void では先頭が `_` のディレクトリがルートにならないので、`void.config.ts` の `routing.rewrites`
+で `/__scenarios/*` を `/scenarios/*` に書き換えて配る。`/scenarios` を直接開くと 404
+(`app/middleware/01.scenarios.ts`)。ページは `app/pages/scenarios/`、リダイレクトと片付けは
+`app/routes/scenarios/`。

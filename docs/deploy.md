@@ -1,17 +1,21 @@
 # デプロイ
 
-main に push すると Cloudflare 側の Git 連携 (Workers Builds) が自動でデプロイする。
-設定は Cloudflare ダッシュボードにあり、このリポジトリには入っていない
-(Workers & Pages → hashrock-repos → Settings → Build)。
+⚠ Void へ移したので、HonoX 時代の経路 (main への push → Cloudflare の Workers Builds が
+`wrangler deploy`) はそのままでは動かない見込み。ルートの `wrangler.jsonc` は無くなり、
+設定は `void.config.ts` に移った。切り替え手順は未検証。
 
-GitHub Actions (`.github/workflows/test.yml`) は `npm test` を回すだけで、デプロイはしない。
+Void での手動デプロイは `npx void deploy` (ビルド・マイグレーション適用・アップロードまでやる)。
+初回は既存の Worker `hashrock-repos` へのリンクを聞かれ、`void.lock.json` が作られるのでコミットする。
 
 | やりたいこと | すること |
 |---|---|
-| 本番へ出す | main に push する。20〜30 秒ほどで新しいバージョンが出る |
-| 出たか確かめる | `npx wrangler deployments list` の一番下が push の直後の時刻になっている |
-| 手で出す | `npm run deploy` (`vite build` してから `wrangler deploy`)。連携が止まっているときの逃げ道 |
-| secret を足す | `npx wrangler secret put <NAME>`。ダッシュボード側に入るので、連携デプロイでも手動デプロイでも同じものを見る |
+| 本番へ出す | `npx void deploy` |
+| 出たか確かめる | `npx void project status` |
+| secret を足す | `npx void secret put <NAME>` (`app/env.ts` に名前を宣言してから) |
+| ローカルで動かす | `npm run dev`。Node 24.22 以上が要る (`mise.toml`) |
 
-公開先は `wrangler.jsonc` の `routes` (`repos.hashrock.info/*`)。DNS レコードと証明書は
-ダッシュボードで作る (wrangler は触らない)。
+GitHub Actions (`.github/workflows/test.yml`) は `npm test` を回すだけで、デプロイはしない。
+
+公開先は `void.config.ts` の `cloudflare.routes` (`repos.hashrock.info/*`)。DNS レコードと証明書は
+ダッシュボードで作る。D1 のマイグレーションは `app/db/migrations` にあり、履歴テーブルは
+wrangler と同じ `d1_migrations` を使う (適用済みを流し直さないため)。
