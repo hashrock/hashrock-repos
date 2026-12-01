@@ -1,9 +1,11 @@
-import { createRoute } from "honox/factory";
+import { defineHandler } from "void";
 import { getRepoWithTags, updateRepoMeta } from "../../../../../lib/db";
 import { SvgValidationError, normalizeLogoSvg } from "../../../../../lib/svg";
 import { updateRepoDescriptionWithSync } from "../../../../../lib/service";
 
-export const GET = createRoute(async (c) => {
+// 無い id は JSON でなく 404 ページを返す (HonoX 版は 404 応答を 404 ページに差し替えていた)
+
+export const GET = defineHandler(async (c) => {
   const id = Number(c.req.param("id"));
   if (isNaN(id)) {
     return c.json({ error: "Invalid repo id" }, 400);
@@ -11,13 +13,13 @@ export const GET = createRoute(async (c) => {
 
   const repo = await getRepoWithTags(c.env.DB, id);
   if (!repo) {
-    return c.json({ error: "Repo not found" }, 404);
+    return c.notFound();
   }
 
   return c.json(repo);
 });
 
-export const PATCH = createRoute(async (c) => {
+export const PATCH = defineHandler(async (c) => {
   const id = Number(c.req.param("id"));
   if (isNaN(id)) {
     return c.json({ error: "Invalid repo id" }, 400);
@@ -82,7 +84,7 @@ export const PATCH = createRoute(async (c) => {
 
   const repo = await updateRepoMeta(c.env.DB, id, { ...body, logoSvg });
   if (!repo) {
-    return c.json({ error: "Repo not found" }, 404);
+    return c.notFound();
   }
 
   return c.json({ ...repo, githubSyncErrors });

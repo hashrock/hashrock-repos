@@ -1,8 +1,8 @@
-import { createRoute } from "honox/factory";
+import { defineHandler } from "void";
 import { takeSignupSnapshot } from "../../../../lib/signupStats";
 
 // 手動スナップショット。Cron と同じ処理で今日の行を上書きする
-export const POST = createRoute(async (c) => {
+export const POST = defineHandler(async (c) => {
   try {
     const { date, saved, results } = await takeSignupSnapshot(c.env);
     const failed = results.filter((r) => r.error !== null).length;

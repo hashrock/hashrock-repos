@@ -1,10 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { Hono } from "hono";
+import { Hono, type Handler } from "hono";
 import { GET } from "../../routes/switcher/v1.js";
 
 function app() {
   const hono = new Hono();
-  hono.get("/switcher/v1.js", ...GET);
+  // Void の defineHandler は Hono のハンドラそのもの。c.env の型だけが違う
+  hono.get("/switcher/v1.js", GET as unknown as Handler);
   return hono;
 }
 

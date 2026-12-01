@@ -1,7 +1,7 @@
-import { createRoute } from "honox/factory";
+import { defineHandler } from "void";
 import { bulkAddTagsWithSync } from "../../../../lib/service";
 
-export const POST = createRoute(async (c) => {
+export const POST = defineHandler(async (c) => {
   const { repoIds, tags } = await c.req.json<{
     repoIds: number[];
     tags: string[];

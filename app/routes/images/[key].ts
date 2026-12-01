@@ -1,4 +1,4 @@
-import { createRoute } from "honox/factory";
+import { defineHandler } from "void";
 import { getPubliclyVisibleRepoByCoverImageKey } from "../../lib/db";
 
 /**
@@ -9,7 +9,7 @@ import { getPubliclyVisibleRepoByCoverImageKey } from "../../lib/db";
  * いる相手には取り続けられてしまう (公開の取り消しが効かない)。配信前に
  * DB を引き、いま公開されているリポジトリの画像だけを返す。
  */
-export const GET = createRoute(async (c) => {
+export const GET = defineHandler(async (c) => {
   const key = c.req.param("key");
   if (!key) {
     return c.notFound();

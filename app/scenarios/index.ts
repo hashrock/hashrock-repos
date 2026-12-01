@@ -26,8 +26,8 @@ export function findScenario(name: string): Scenario | undefined {
 /**
  * DB に撒くシナリオを許すか。
  *
- * 認証なしの GET で DB に書く口なので、本番では閉じておく。wrangler の vars か
- * .dev.vars で SCENARIOS_ENABLED=1 を立てたときと、vite の dev サーバ
+ * 認証なしの GET で DB に書く口なので、本番では閉じておく。worker の vars か
+ * ローカルの .env で SCENARIOS_ENABLED=1 を立てたときと、vite の dev サーバ
  * (import.meta.env.DEV) のときだけ開く。props 直描画のシナリオは何も書かないので
  * この判定の対象外。
  */

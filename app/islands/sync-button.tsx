@@ -1,4 +1,4 @@
-import { useState } from "hono/jsx";
+import { useState } from "react";
 import { apiFetch } from "../lib/api-fetch";
 
 export default function SyncButton() {
@@ -35,16 +35,16 @@ export default function SyncButton() {
   };
 
   return (
-    <div class="flex items-center gap-3">
+    <div className="flex items-center gap-3">
       <button
         type="button"
         onClick={handleSync}
         disabled={loading}
-        class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 cursor-pointer disabled:opacity-50"
+        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 cursor-pointer disabled:opacity-50"
       >
         {loading ? "Syncing..." : "Sync from GitHub"}
       </button>
-      {message && <span class="text-sm text-gray-600">{message}</span>}
+      {message && <span className="text-sm text-gray-600">{message}</span>}
     </div>
   );
 }

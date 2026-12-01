@@ -1,4 +1,4 @@
-import { createRoute } from "honox/factory";
+import { defineHandler } from "void";
 import { listRepos } from "../../lib/db";
 import { sortByUpdatedDesc, toPublicRepo } from "../../lib/public-api";
 
@@ -10,7 +10,7 @@ import { sortByUpdatedDesc, toPublicRepo } from "../../lib/public-api";
  * よい」の意思表示なので private も含めるが、出す項目は公開トップページ
  * と揃えてある (toPublicRepo を参照)。
  */
-export const GET = createRoute(async (c) => {
+export const GET = defineHandler(async (c) => {
   const repos = await listRepos(c.env.DB, {
     includePrivate: true,
     starredOnly: true,

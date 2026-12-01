@@ -1,4 +1,4 @@
-import { useState } from "hono/jsx";
+import { useState } from "react";
 import { apiFetch } from "../lib/api-fetch";
 import { addTag as addTagTo, removeTag as removeTagFrom } from "../lib/tags";
 
@@ -45,7 +45,7 @@ export default function TagEditor({ repoId, initialTags, onTagsChange }: Props) 
     await saveTags(newTags);
   };
 
-  const handleKeyDown = (e: KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
       e.preventDefault();
       addTag();
@@ -53,17 +53,17 @@ export default function TagEditor({ repoId, initialTags, onTagsChange }: Props) 
   };
 
   return (
-    <div class="flex gap-1 mt-2 flex-wrap items-center">
+    <div className="flex gap-1 mt-2 flex-wrap items-center">
       {tagsState.map((tag) => (
         <span
           key={tag}
-          class="inline-flex items-center gap-0.5 px-2 py-0.5 bg-blue-50 text-blue-700 text-xs rounded-full"
+          className="inline-flex items-center gap-0.5 px-2 py-0.5 bg-blue-50 text-blue-700 text-xs rounded-full"
         >
           {tag}
           <button
             type="button"
             onClick={() => removeTag(tag)}
-            class="ml-0.5 text-blue-400 hover:text-blue-700 cursor-pointer"
+            className="ml-0.5 text-blue-400 hover:text-blue-700 cursor-pointer"
           >
             ×
           </button>
@@ -72,12 +72,12 @@ export default function TagEditor({ repoId, initialTags, onTagsChange }: Props) 
       <input
         type="text"
         value={input}
-        onInput={(e) => setInput((e.target as HTMLInputElement).value)}
+        onChange={(e) => setInput((e.target as HTMLInputElement).value)}
         onKeyDown={handleKeyDown}
         placeholder="+ tag"
-        class="text-xs px-2 py-0.5 border rounded w-20 outline-none focus:border-blue-400"
+        className="text-xs px-2 py-0.5 border rounded w-20 outline-none focus:border-blue-400"
       />
-      {saving && <span class="text-xs text-gray-400">saving...</span>}
+      {saving && <span className="text-xs text-gray-400">saving...</span>}
     </div>
   );
 }

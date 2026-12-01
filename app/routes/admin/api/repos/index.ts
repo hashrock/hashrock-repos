@@ -1,9 +1,9 @@
-import { createRoute } from "honox/factory";
+import { defineHandler } from "void";
 import { listRepos } from "../../../../lib/db";
 import { syncReposFromGitHub } from "../../../../lib/service";
 
 // /api は CF Access で保護されているため private も返す
-export const GET = createRoute(async (c) => {
+export const GET = defineHandler(async (c) => {
   const repos = await listRepos(c.env.DB, {
     includePrivate: true,
     includeHidden: true,
@@ -12,7 +12,7 @@ export const GET = createRoute(async (c) => {
   return c.json(repos);
 });
 
-export const POST = createRoute(async (c) => {
+export const POST = defineHandler(async (c) => {
   const token = c.env.GITHUB_TOKEN;
   if (!token) {
     return c.json({ error: "GITHUB_TOKEN is not configured" }, 500);

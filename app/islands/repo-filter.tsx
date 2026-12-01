@@ -1,4 +1,4 @@
-import { useState } from "hono/jsx";
+import { useState } from "react";
 import { matchesQuery } from "../lib/top-page";
 
 interface Props {
@@ -34,16 +34,16 @@ export default function RepoFilter({ total }: Props) {
   };
 
   return (
-    <div class="flex items-center gap-2">
+    <div className="flex items-center gap-2">
       <input
         type="search"
         value={query}
-        onInput={(e) => apply((e.target as HTMLInputElement).value)}
+        onChange={(e) => apply((e.target as HTMLInputElement).value)}
         placeholder="名前・説明・タグで絞り込み"
         aria-label="リポジトリを絞り込み"
-        class="w-56 max-w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-white outline-none focus:border-blue-400"
+        className="w-56 max-w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md bg-white outline-none focus:border-blue-400"
       />
-      <span class="text-xs text-gray-500 whitespace-nowrap">
+      <span className="text-xs text-gray-500 whitespace-nowrap">
         {query.trim() ? `${shown} / ${total} 件` : `${total} 件`}
       </span>
     </div>

@@ -1,4 +1,4 @@
-import { useState } from "hono/jsx";
+import { useState } from "react";
 import TagEditor from "./tag-editor";
 import { apiFetch } from "../lib/api-fetch";
 import { toStandaloneSvg } from "../lib/svg";
@@ -112,7 +112,7 @@ export default function RepoEditor({ repo }: Props) {
     await patch({ hide: next });
   };
 
-  const handleUpload = async (e: Event) => {
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const input = e.target as HTMLInputElement;
     const file = input.files?.[0];
     if (!file) return;
@@ -165,57 +165,57 @@ export default function RepoEditor({ repo }: Props) {
   const publiclyVisible = star && !hide;
 
   return (
-    <div class="mt-4">
-      <div class="flex items-start justify-between gap-4 mb-1">
-        <h1 class="text-2xl font-bold break-all">{repo.fullName}</h1>
-        <div class="flex items-center gap-2 shrink-0 pt-1">
+    <div className="mt-4">
+      <div className="flex items-start justify-between gap-4 mb-1">
+        <h1 className="text-2xl font-bold break-all">{repo.fullName}</h1>
+        <div className="flex items-center gap-2 shrink-0 pt-1">
           {repo.isPrivate && (
-            <span class="text-xs px-2 py-0.5 border border-amber-300 bg-amber-50 text-amber-700 rounded-full">
+            <span className="text-xs px-2 py-0.5 border border-amber-300 bg-amber-50 text-amber-700 rounded-full">
               Private
             </span>
           )}
           {repo.archived && (
-            <span class="text-xs px-2 py-0.5 bg-gray-200 text-gray-500 rounded-full">
+            <span className="text-xs px-2 py-0.5 bg-gray-200 text-gray-500 rounded-full">
               Archived
             </span>
           )}
         </div>
       </div>
 
-      <div class="mb-2">
+      <div className="mb-2">
         {/* 本文と同じ見た目だと編集できると気づけない (所見 #12) */}
-        <label class="block text-xs text-gray-400 mb-0.5">
+        <label className="block text-xs text-gray-400 mb-0.5">
           説明文
-          <span class="ml-1">クリックして編集。GitHub の説明にも反映されます</span>
+          <span className="ml-1">クリックして編集。GitHub の説明にも反映されます</span>
         </label>
         <input
           type="text"
           value={description}
-          onInput={(e) => {
+          onChange={(e) => {
             setDescription((e.target as HTMLInputElement).value);
             setDescriptionError("");
           }}
           onBlur={saveDescription}
           placeholder="説明文 (GitHub にも反映されます)"
-          class="w-full px-2 py-1 -mx-2 text-gray-600 bg-transparent border border-dashed border-gray-300 rounded hover:border-gray-400 focus:border-solid focus:border-blue-400 focus:bg-white outline-none"
+          className="w-full px-2 py-1 -mx-2 text-gray-600 bg-transparent border border-dashed border-gray-300 rounded hover:border-gray-400 focus:border-solid focus:border-blue-400 focus:bg-white outline-none"
         />
         {descriptionError ? (
-          <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1 mt-1">
+          <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1 mt-1">
             {descriptionError}
           </p>
         ) : (
           descriptionSaved && (
-            <p class="text-xs text-gray-400 mt-1">GitHub に反映しました</p>
+            <p className="text-xs text-gray-400 mt-1">GitHub に反映しました</p>
           )
         )}
       </div>
 
-      <div class="flex items-center gap-3 text-sm text-gray-500 mb-6">
+      <div className="flex items-center gap-3 text-sm text-gray-500 mb-6">
         <a
           href={repo.url}
           target="_blank"
           rel="noopener noreferrer"
-          class="text-blue-600 hover:underline"
+          className="text-blue-600 hover:underline"
         >
           GitHub ↗
         </a>
@@ -224,7 +224,7 @@ export default function RepoEditor({ repo }: Props) {
             href={repo.homepage}
             target="_blank"
             rel="noopener noreferrer"
-            class="text-blue-600 hover:underline break-all"
+            className="text-blue-600 hover:underline break-all"
           >
             {repo.homepage} ↗
           </a>
@@ -235,41 +235,41 @@ export default function RepoEditor({ repo }: Props) {
       </div>
 
       {/* 公開設定 */}
-      <section class="mb-8">
-        <h2 class="text-sm font-semibold text-gray-700 mb-2">公開設定</h2>
-        <div class="border rounded p-4 space-y-3">
-          <label class="flex items-start gap-2 cursor-pointer">
+      <section className="mb-8">
+        <h2 className="text-sm font-semibold text-gray-700 mb-2">公開設定</h2>
+        <div className="border rounded p-4 space-y-3">
+          <label className="flex items-start gap-2 cursor-pointer">
             <input
               type="checkbox"
               checked={star}
               onChange={toggleStar}
-              class="mt-1 cursor-pointer"
+              className="mt-1 cursor-pointer"
             />
             <span>
-              <span class="font-medium">Star</span>
-              <span class="block text-sm text-gray-500">
+              <span className="font-medium">Star</span>
+              <span className="block text-sm text-gray-500">
                 トップページの上部にカードとして表示する
               </span>
             </span>
           </label>
 
-          <label class="flex items-start gap-2 cursor-pointer">
+          <label className="flex items-start gap-2 cursor-pointer">
             <input
               type="checkbox"
               checked={hide}
               onChange={toggleHide}
-              class="mt-1 cursor-pointer"
+              className="mt-1 cursor-pointer"
             />
             <span>
-              <span class="font-medium">Hide</span>
-              <span class="block text-sm text-gray-500">
+              <span className="font-medium">Hide</span>
+              <span className="block text-sm text-gray-500">
                 トップページから完全に外す（Star より優先）
               </span>
             </span>
           </label>
 
           {repo.isPrivate && publiclyVisible && (
-            <p class="text-sm bg-amber-50 border border-amber-300 text-amber-800 rounded p-3">
+            <p className="text-sm bg-amber-50 border border-amber-300 text-amber-800 rounded p-3">
               このリポジトリは <strong>private</strong> ですが、Star
               が付いているため、リポジトリ名・説明・メモ・画像が
               <strong>誰でも見られるトップページに公開されます</strong>。
@@ -279,45 +279,45 @@ export default function RepoEditor({ repo }: Props) {
       </section>
 
       {/* メモ */}
-      <section class="mb-8">
-        <h2 class="text-sm font-semibold text-gray-700 mb-2">
+      <section className="mb-8">
+        <h2 className="text-sm font-semibold text-gray-700 mb-2">
           メモ
-          <span class="ml-2 font-normal text-gray-400">
+          <span className="ml-2 font-normal text-gray-400">
             Star 中はトップページのカードにも表示されます
           </span>
         </h2>
         <textarea
           value={notes}
-          onInput={(e) => {
+          onChange={(e) => {
             setNotes((e.target as HTMLTextAreaElement).value);
             setSaveState("idle");
           }}
           onBlur={saveNotes}
           rows={10}
           placeholder={"- [ ] TODO\n- メモ"}
-          class="w-full px-3 py-2 border rounded font-mono text-sm outline-none focus:border-blue-400"
+          className="w-full px-3 py-2 border rounded font-mono text-sm outline-none focus:border-blue-400"
         />
-        <div class="flex items-center justify-between gap-3 mt-1">
-          <span class="text-xs text-gray-400">
+        <div className="flex items-center justify-between gap-3 mt-1">
+          <span className="text-xs text-gray-400">
             欄の外をクリックしても保存されます
           </span>
-          <span class="flex items-center gap-3">
-            <span class="text-sm" role="status" aria-live="polite">
+          <span className="flex items-center gap-3">
+            <span className="text-sm" role="status" aria-live="polite">
               {saveState === "saving" && (
-                <span class="text-gray-500">保存中…</span>
+                <span className="text-gray-500">保存中…</span>
               )}
               {saveState === "saved" && (
-                <span class="text-green-700">✓ 保存しました</span>
+                <span className="text-green-700">✓ 保存しました</span>
               )}
               {saveState === "error" && (
-                <span class="text-red-600">保存に失敗しました。もう一度お試しください</span>
+                <span className="text-red-600">保存に失敗しました。もう一度お試しください</span>
               )}
             </span>
             <button
               type="button"
               onClick={saveNotes}
               disabled={saveState === "saving"}
-              class="px-4 py-1.5 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700 cursor-pointer disabled:opacity-50"
+              className="px-4 py-1.5 text-sm font-medium text-white bg-blue-600 rounded hover:bg-blue-700 cursor-pointer disabled:opacity-50"
             >
               保存
             </button>
@@ -326,84 +326,84 @@ export default function RepoEditor({ repo }: Props) {
       </section>
 
       {/* カバー画像 */}
-      <section class="mb-8">
-        <h2 class="text-sm font-semibold text-gray-700 mb-2">カバー画像</h2>
+      <section className="mb-8">
+        <h2 className="text-sm font-semibold text-gray-700 mb-2">カバー画像</h2>
         {coverImageKey ? (
-          <div class="space-y-2">
+          <div className="space-y-2">
             <img
               // 公開側は hide 中に 404 になるので、管理画面は Access 配下から取る
               src={`/admin/api/repos/${repo.id}/image?v=${encodeURIComponent(coverImageKey)}`}
               alt=""
-              class="max-h-64 rounded border"
+              className="max-h-64 rounded border"
             />
             <button
               type="button"
               onClick={handleDeleteImage}
               disabled={uploading}
-              class="text-sm px-3 py-1 text-gray-500 border rounded hover:text-red-600 hover:border-red-300 cursor-pointer disabled:opacity-50"
+              className="text-sm px-3 py-1 text-gray-500 border rounded hover:text-red-600 hover:border-red-300 cursor-pointer disabled:opacity-50"
             >
               画像を削除
             </button>
           </div>
         ) : (
-          <p class="text-sm text-gray-400 mb-2">画像は未設定です</p>
+          <p className="text-sm text-gray-400 mb-2">画像は未設定です</p>
         )}
-        <div class="mt-2">
+        <div className="mt-2">
           <input
             type="file"
             accept="image/png,image/jpeg,image/webp,image/gif"
             onChange={handleUpload}
             disabled={uploading}
-            class="text-sm"
+            className="text-sm"
           />
-          <p class="text-xs text-gray-400 mt-1">
+          <p className="text-xs text-gray-400 mt-1">
             PNG / JPEG / WebP / GIF、5MB まで
           </p>
           {uploading && (
-            <p class="text-xs text-gray-500 mt-1">アップロード中...</p>
+            <p className="text-xs text-gray-500 mt-1">アップロード中...</p>
           )}
           {uploadError && (
-            <p class="text-xs text-red-600 mt-1">{uploadError}</p>
+            <p className="text-xs text-red-600 mt-1">{uploadError}</p>
           )}
         </div>
       </section>
 
       {/* ロゴ SVG */}
-      <section class="mb-8">
-        <h2 class="text-sm font-semibold text-gray-700 mb-2">
+      <section className="mb-8">
+        <h2 className="text-sm font-semibold text-gray-700 mb-2">
           ロゴ (SVG)
-          <span class="ml-2 font-normal text-gray-400">
+          <span className="ml-2 font-normal text-gray-400">
             カードのタイトル横に表示されます
           </span>
         </h2>
-        <div class="flex items-start gap-4">
-          <div class="w-16 h-16 shrink-0 border rounded flex items-center justify-center bg-gray-50 overflow-hidden">
+        <div className="flex items-start gap-4">
+          <div className="w-16 h-16 shrink-0 border rounded flex items-center justify-center bg-gray-50 overflow-hidden">
             {savedLogoSvg ? (
               // data: URI の <img> で描画する。インライン展開すると管理画面の
               // オリジンで貼り付けた SVG が動いてしまうため
               <img
                 src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(toStandaloneSvg(savedLogoSvg))}`}
                 alt=""
-                class="block w-10 h-10"
+                className="block w-10 h-10"
               />
             ) : (
-              <span class="text-xs text-gray-400">なし</span>
+              <span className="text-xs text-gray-400">なし</span>
             )}
           </div>
-          <div class="flex-1">
+          <div className="flex-1">
             <textarea
               value={logoSvg}
-              onInput={(e) => {
+              onChange={(e) => {
                 setLogoSvg((e.target as HTMLTextAreaElement).value);
                 setLogoError("");
               }}
               onBlur={saveLogoSvg}
               rows={5}
               placeholder='<svg viewBox="0 0 24 24">...</svg>'
-              class="w-full px-3 py-2 border rounded font-mono text-xs outline-none focus:border-blue-400"
+              className="w-full px-3 py-2 border rounded font-mono text-xs outline-none focus:border-blue-400"
             />
-            <div class="flex items-center justify-between mt-1">
-              <span class="text-xs text-gray-400">
+            <div className="flex items-center justify-between mt-1">
+              <span className="text-xs text-gray-400">
                 SVG マークアップを貼り付け。フォーカスを外すと保存されます
               </span>
               {savedLogoSvg && (
@@ -415,16 +415,16 @@ export default function RepoEditor({ repo }: Props) {
                     const { ok } = await patch({ logoSvg: null });
                     if (ok) setSavedLogoSvg(null);
                   }}
-                  class="text-xs text-gray-400 hover:text-red-600 cursor-pointer"
+                  className="text-xs text-gray-400 hover:text-red-600 cursor-pointer"
                 >
                   削除
                 </button>
               )}
             </div>
             {logoError && (
-              <p class="text-xs text-red-600 mt-1">{logoError}</p>
+              <p className="text-xs text-red-600 mt-1">{logoError}</p>
             )}
-            <p class="text-xs text-gray-400 mt-1">
+            <p className="text-xs text-gray-400 mt-1">
               script・イベントハンドラ・外部参照は保存時に除去されます
             </p>
           </div>
@@ -433,7 +433,7 @@ export default function RepoEditor({ repo }: Props) {
 
       {/* タグ */}
       <section>
-        <h2 class="text-sm font-semibold text-gray-700 mb-2">タグ</h2>
+        <h2 className="text-sm font-semibold text-gray-700 mb-2">タグ</h2>
         <TagEditor repoId={repo.id} initialTags={repo.tags} />
       </section>
     </div>

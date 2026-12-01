@@ -1,4 +1,4 @@
-import { createRoute } from "honox/factory";
+import { defineHandler } from "void";
 import source from "../../switcher/v1.js?raw";
 
 /**
@@ -18,4 +18,4 @@ export const SWITCHER_HEADERS = {
   "x-content-type-options": "nosniff",
 } as const;
 
-export const GET = createRoute((c) => c.body(source, 200, SWITCHER_HEADERS));
+export const GET = defineHandler((c) => c.body(source, 200, SWITCHER_HEADERS));

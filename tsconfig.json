@@ -1,4 +1,5 @@
 {
+  "extends": "./.void/tsconfig.json",
   "compilerOptions": {
     "target": "ESNext",
     "module": "ESNext",
@@ -7,19 +8,15 @@
     "skipLibCheck": true,
     // app/switcher/v1.js はビルドせず配る素の JS。// @ts-check で型を見る
     "allowJs": true,
-    "lib": [
-      "ESNext",
-      "DOM"
-    ],
-    "types": [
-      "vite/client",
-      "@cloudflare/workers-types"
-    ],
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["vite/client", "void/env"],
     "jsx": "react-jsx",
-    "jsxImportSource": "hono/jsx"
+    "paths": {
+      "void/db": ["./.void/db.d.ts"],
+      "@schema": ["./app/db/schema.ts"],
+      "void/routes": ["./.void/routes.d.ts"]
+    }
   },
-  "include": [
-    "**/*.ts",
-    "**/*.tsx"
-  ]
+  "include": ["**/*.ts", "**/*.tsx", ".void/*.d.ts"],
+  "exclude": ["node_modules", "dist"]
 }

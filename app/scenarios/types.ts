@@ -1,5 +1,3 @@
-import type { AdminRepo } from "../lib/repo";
-
 /**
  * シナリオが用意する 1 リポジトリ分の種。props 直描画と DB 種まきの両方で
  * 同じ形を使う。owner (`scenario-<name>-<rand>`) は DB に撒くときに付く。
@@ -55,10 +53,10 @@ export interface DbScenario {
   /** 撒いた後に開く画面 (相対パス) */
   target(t: { scope: string; repos: SeededRepo[] }): string;
   /**
-   * `/__scenarios/<name>/page?scope=` で、その scope の行だけを渡して描く
-   * ページ。本番 route に ?scenario= を足さずに隔離した一覧を見せるため
+   * true なら `/__scenarios/<name>/page?scope=` で、その scope の行だけを管理一覧
+   * として描く。本番 route に ?scenario= を足さずに隔離した一覧を見せるため
    */
-  page?(repos: AdminRepo[]): unknown;
+  showsScopedList?: boolean;
 }
 
 export type Scenario = PropsScenario | DbScenario;

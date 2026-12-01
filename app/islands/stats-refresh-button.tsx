@@ -1,4 +1,4 @@
-import { useState } from "hono/jsx";
+import { useState } from "react";
 import { apiFetch } from "../lib/api-fetch";
 
 /**
@@ -41,13 +41,13 @@ export default function StatsRefreshButton() {
   };
 
   return (
-    <div class="flex items-center gap-3">
-      {message && <span class="text-sm text-gray-600">{message}</span>}
+    <div className="flex items-center gap-3">
+      {message && <span className="text-sm text-gray-600">{message}</span>}
       <button
         type="button"
         onClick={handleRefresh}
         disabled={loading}
-        class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 cursor-pointer disabled:opacity-50"
+        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 cursor-pointer disabled:opacity-50"
       >
         {loading ? "記録中..." : "今すぐ記録"}
       </button>

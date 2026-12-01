@@ -1,4 +1,4 @@
-import { useReducer } from "hono/jsx";
+import { useReducer } from "react";
 import TagEditor from "./tag-editor";
 import { apiFetch } from "../lib/api-fetch";
 import {
@@ -50,7 +50,7 @@ export default function RepoList({ repos: initialRepos }: Props) {
     }
   };
 
-  const handleBulkKeyDown = (e: KeyboardEvent) => {
+  const handleBulkKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter") {
       e.preventDefault();
       bulkAddTags();
@@ -96,8 +96,8 @@ export default function RepoList({ repos: initialRepos }: Props) {
   return (
     <div>
       {/* ツールバー */}
-      <div class="flex items-center gap-3 mb-4 flex-wrap">
-        <label class="flex items-center gap-1.5 text-sm cursor-pointer">
+      <div className="flex items-center gap-3 mb-4 flex-wrap">
+        <label className="flex items-center gap-1.5 text-sm cursor-pointer">
           <input
             type="checkbox"
             checked={filters.noTags}
@@ -106,7 +106,7 @@ export default function RepoList({ repos: initialRepos }: Props) {
           タグなしのみ
         </label>
 
-        <label class="flex items-center gap-1.5 text-sm cursor-pointer">
+        <label className="flex items-center gap-1.5 text-sm cursor-pointer">
           <input
             type="checkbox"
             checked={filters.archived}
@@ -115,7 +115,7 @@ export default function RepoList({ repos: initialRepos }: Props) {
           Archived表示
         </label>
 
-        <label class="flex items-center gap-1.5 text-sm cursor-pointer">
+        <label className="flex items-center gap-1.5 text-sm cursor-pointer">
           <input
             type="checkbox"
             checked={filters.hidden}
@@ -132,7 +132,7 @@ export default function RepoList({ repos: initialRepos }: Props) {
               sortKey: (e.target as HTMLSelectElement).value as SortKey,
             })
           }
-          class="text-sm px-2 py-1 border rounded bg-white"
+          className="text-sm px-2 py-1 border rounded bg-white"
         >
           <option value="updated">Updated (new)</option>
           <option value="created">Created (new)</option>
@@ -140,21 +140,21 @@ export default function RepoList({ repos: initialRepos }: Props) {
           <option value="name">Name (A-Z)</option>
         </select>
 
-        <span class="text-sm text-gray-500">
+        <span className="text-sm text-gray-500">
           {displayed.length} / {repos.length} repos
         </span>
       </div>
 
       {/* 一括タグ追加バー */}
       {selected.size > 0 && (
-        <div class="flex items-center gap-2 mb-4 p-3 bg-blue-50 rounded">
-          <span class="text-sm font-medium">
+        <div className="flex items-center gap-2 mb-4 p-3 bg-blue-50 rounded">
+          <span className="text-sm font-medium">
             {selected.size} selected
           </span>
           <input
             type="text"
             value={bulkTagInput}
-            onInput={(e) =>
+            onChange={(e) =>
               dispatch({
                 type: "setBulkTagInput",
                 value: (e.target as HTMLInputElement).value,
@@ -162,13 +162,13 @@ export default function RepoList({ repos: initialRepos }: Props) {
             }
             onKeyDown={handleBulkKeyDown}
             placeholder="tag1, tag2, ..."
-            class="text-sm px-2 py-1 border rounded flex-1 outline-none focus:border-blue-400"
+            className="text-sm px-2 py-1 border rounded flex-1 outline-none focus:border-blue-400"
           />
           <button
             type="button"
             onClick={bulkAddTags}
             disabled={bulkSaving}
-            class="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 cursor-pointer disabled:opacity-50"
+            className="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 cursor-pointer disabled:opacity-50"
           >
             {bulkSaving ? "Adding..." : "Add Tags"}
           </button>
@@ -176,9 +176,9 @@ export default function RepoList({ repos: initialRepos }: Props) {
       )}
 
       {/* リポジトリ一覧 */}
-      <div class="grid gap-4">
+      <div className="grid gap-4">
         {displayed.length > 0 && (
-          <label class="flex items-center gap-2 text-xs text-gray-500 cursor-pointer">
+          <label className="flex items-center gap-2 text-xs text-gray-500 cursor-pointer">
             <input
               type="checkbox"
               checked={selected.size === displayed.length && displayed.length > 0}
@@ -189,49 +189,49 @@ export default function RepoList({ repos: initialRepos }: Props) {
         )}
 
         {displayed.map((repo) => (
-          <div class="p-4 border rounded" key={repo.id}>
-            <div class="flex items-start gap-3">
+          <div className="p-4 border rounded" key={repo.id}>
+            <div className="flex items-start gap-3">
               <input
                 type="checkbox"
                 checked={selected.has(repo.id)}
                 onChange={() =>
                   dispatch({ type: "toggleSelect", repoId: repo.id })
                 }
-                class="mt-1.5 cursor-pointer"
+                className="mt-1.5 cursor-pointer"
               />
-              <div class="flex-1 min-w-0">
-                <div class="flex items-start justify-between">
+              <div className="flex-1 min-w-0">
+                <div className="flex items-start justify-between">
                   <div>
                     <a
                       href={repo.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      class="text-lg font-semibold text-blue-600 hover:underline"
+                      className="text-lg font-semibold text-blue-600 hover:underline"
                     >
                       {repo.fullName}
                     </a>
                     {repo.isPrivate && (
-                      <span class="ml-2 align-middle text-xs px-2 py-0.5 border border-amber-300 bg-amber-50 text-amber-700 rounded-full">
+                      <span className="ml-2 align-middle text-xs px-2 py-0.5 border border-amber-300 bg-amber-50 text-amber-700 rounded-full">
                         Private
                       </span>
                     )}
                     {repo.star && (
-                      <span class="ml-2 align-middle text-xs px-2 py-0.5 border border-yellow-400 bg-yellow-50 text-yellow-700 rounded-full">
+                      <span className="ml-2 align-middle text-xs px-2 py-0.5 border border-yellow-400 bg-yellow-50 text-yellow-700 rounded-full">
                         ★ Star
                       </span>
                     )}
                     {repo.hide && (
-                      <span class="ml-2 align-middle text-xs px-2 py-0.5 border border-gray-300 bg-gray-100 text-gray-500 rounded-full">
+                      <span className="ml-2 align-middle text-xs px-2 py-0.5 border border-gray-300 bg-gray-100 text-gray-500 rounded-full">
                         Hidden
                       </span>
                     )}
                     {repo.description && (
-                      <p class="text-gray-600 mt-1">{repo.description}</p>
+                      <p className="text-gray-600 mt-1">{repo.description}</p>
                     )}
                   </div>
-                  <div class="flex items-center gap-2 text-sm text-gray-500 shrink-0">
+                  <div className="flex items-center gap-2 text-sm text-gray-500 shrink-0">
                     {repo.language && (
-                      <span class="px-2 py-0.5 bg-gray-100 rounded">
+                      <span className="px-2 py-0.5 bg-gray-100 rounded">
                         {repo.language}
                       </span>
                     )}
@@ -245,19 +245,19 @@ export default function RepoList({ repos: initialRepos }: Props) {
                   initialTags={repo.tags}
                   onTagsChange={onTagsChange}
                 />
-                <div class="flex items-center justify-between mt-2">
-                  <div class="flex items-center gap-3">
-                    <div class="text-xs text-gray-400">
+                <div className="flex items-center justify-between mt-2">
+                  <div className="flex items-center gap-3">
+                    <div className="text-xs text-gray-400">
                       Updated: {new Date(repo.updatedAt).toLocaleDateString()}
                     </div>
                     <a
                       href={`/admin/repos/${repo.id}`}
-                      class="text-xs text-blue-600 hover:underline"
+                      className="text-xs text-blue-600 hover:underline"
                     >
                       Edit
                     </a>
                   </div>
-                  <div class="flex items-center gap-1">
+                  <div className="flex items-center gap-1">
                     <button
                       type="button"
                       onClick={() => toggleHide(repo.id, !repo.hide)}
@@ -267,7 +267,7 @@ export default function RepoList({ repos: initialRepos }: Props) {
                           ? "トップページに戻す"
                           : "トップページから外す"
                       }
-                      class={`text-xs px-2 py-0.5 rounded cursor-pointer disabled:opacity-50 ${
+                      className={`text-xs px-2 py-0.5 rounded cursor-pointer disabled:opacity-50 ${
                         repo.hide
                           ? "bg-gray-200 text-gray-600 hover:bg-gray-300"
                           : "text-gray-400 hover:text-gray-800 hover:bg-gray-100"
@@ -277,7 +277,7 @@ export default function RepoList({ repos: initialRepos }: Props) {
                     </button>
 
                     {repo.archived ? (
-                      <span class="text-xs px-2 py-0.5 bg-gray-200 text-gray-500 rounded">
+                      <span className="text-xs px-2 py-0.5 bg-gray-200 text-gray-500 rounded">
                         Archived
                       </span>
                     ) : (
@@ -285,7 +285,7 @@ export default function RepoList({ repos: initialRepos }: Props) {
                         type="button"
                         onClick={() => handleArchive(repo.id)}
                         disabled={archiving.has(repo.id)}
-                        class="text-xs px-2 py-0.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded cursor-pointer disabled:opacity-50"
+                        className="text-xs px-2 py-0.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded cursor-pointer disabled:opacity-50"
                       >
                         {archiving.has(repo.id) ? "Archiving..." : "Archive"}
                       </button>
@@ -298,7 +298,7 @@ export default function RepoList({ repos: initialRepos }: Props) {
         ))}
 
         {displayed.length === 0 && (
-          <div class="text-center py-12 text-gray-400">
+          <div className="text-center py-12 text-gray-400">
             {filters.noTags
               ? <p>All repositories have tags.</p>
               : <p>No repositories yet. Click "Sync from GitHub" to fetch.</p>

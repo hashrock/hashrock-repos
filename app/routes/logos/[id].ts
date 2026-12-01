@@ -1,4 +1,4 @@
-import { createRoute } from "honox/factory";
+import { defineHandler } from "void";
 import { getPubliclyVisibleRepoById } from "../../lib/db";
 import { toStandaloneSvg } from "../../lib/svg";
 
@@ -14,7 +14,7 @@ import { toStandaloneSvg } from "../../lib/svg";
  * あろうとページのオリジンでは何も起きない。CSP と nosniff はその上での
  * 保険。安全性は文字列フィルタではなくこの境界で担保している。
  */
-export const GET = createRoute(async (c) => {
+export const GET = defineHandler(async (c) => {
   const id = Number(c.req.param("id"));
   if (isNaN(id)) {
     return c.notFound();

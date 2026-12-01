@@ -1,7 +1,7 @@
-import { createRoute } from "honox/factory";
+import { defineHandler } from "void";
 import { archiveRepoWithSync } from "../../../../../lib/service";
 
-export const POST = createRoute(async (c) => {
+export const POST = defineHandler(async (c) => {
   const id = Number(c.req.param("id"));
   if (isNaN(id)) {
     return c.json({ error: "Invalid repo id" }, 400);

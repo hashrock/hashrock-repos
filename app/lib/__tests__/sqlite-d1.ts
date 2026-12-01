@@ -1,5 +1,5 @@
 import { DatabaseSync, type SQLInputValue } from "node:sqlite";
-import signupSnapshotsSql from "../../../drizzle/migrations/0007_signup_snapshots.sql?raw";
+import signupSnapshotsSql from "../../db/migrations/0007_signup_snapshots.sql?raw";
 
 /**
  * テスト用に node:sqlite の上へ D1Database の一部 (drizzle-orm/d1 が使う分) を載せる。

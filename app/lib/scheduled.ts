@@ -1,6 +1,5 @@
-import type { Env } from "hono";
 import { syncReposFromGitHub } from "./service";
-import { takeSignupSnapshot } from "./signupStats";
+import { takeSignupSnapshot, type StatsEnv } from "./signupStats";
 
 /**
  * cron で同期する GitHub アカウント。/admin の同期ボタン (islands/sync-button.tsx)
@@ -8,7 +7,7 @@ import { takeSignupSnapshot } from "./signupStats";
  */
 export const CRON_SYNC_USERNAME = "hashrock";
 
-type Bindings = Env["Bindings"];
+type Bindings = StatsEnv & { GITHUB_TOKEN?: string };
 
 export interface ScheduledDeps {
   takeSignupSnapshot: typeof takeSignupSnapshot;
@@ -18,7 +17,7 @@ export interface ScheduledDeps {
 const defaultDeps: ScheduledDeps = { takeSignupSnapshot, syncReposFromGitHub };
 
 /**
- * 毎日の cron (wrangler.jsonc の triggers.crons, UTC 0 時 = JST 9 時) でやること。
+ * 毎日の cron (crons/daily.ts, UTC 0 時 = JST 9 時) でやること。
  *
  * サインアップ数のスナップショットと GitHub リポジトリ同期は互いに独立に走らせる。
  * 片方が throw してももう片方は最後まで進み、失敗はログに残すだけ。
