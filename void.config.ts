@@ -68,6 +68,7 @@ export default defineConfig({
     routes: [{ pattern: 'repos.hashrock.info/*', zone_name: 'hashrock.info' }],
     // repos.hashrock.info で公開しているため workers.dev は無効化
     workers_dev: false,
+    preview_urls: false,
     r2_buckets: [{ binding: 'IMAGES', bucket_name: 'hashrock-repos-images' }],
     d1_databases: [
       {
