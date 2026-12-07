@@ -9,6 +9,7 @@
       }
     ],
     "workers_dev": false,
+    "preview_urls": false,
     "r2_buckets": [
       {
         "binding": "IMAGES",
@@ -49,7 +50,8 @@
         "migrations_table": "d1_migrations"
       }
     ],
-    "account_id": "1705822b8e7fa963d60ac9855493cbfb"
+    "account_id": "1705822b8e7fa963d60ac9855493cbfb",
+    "preview_urls": false
   },
-  "text": "{\n  \"name\": \"hashrock-repos\",\n  \"routes\": [\n    {\n      \"pattern\": \"repos.hashrock.info/*\",\n      \"zone_name\": \"hashrock.info\"\n    }\n  ],\n  \"workers_dev\": false,\n  \"r2_buckets\": [\n    {\n      \"binding\": \"IMAGES\",\n      \"bucket_name\": \"hashrock-repos-images\"\n    }\n  ],\n  \"d1_databases\": [\n    {\n      \"binding\": \"DB\",\n      \"database_name\": \"hashrock-repos-db\",\n      \"database_id\": \"a8f5ed42-3464-4556-b33b-d958f07a130d\",\n      \"migrations_dir\": \"app/db/migrations\",\n      \"migrations_table\": \"d1_migrations\"\n    }\n  ],\n  \"account_id\": \"1705822b8e7fa963d60ac9855493cbfb\"\n}\n"
+  "text": "{\n  \"name\": \"hashrock-repos\",\n  \"routes\": [\n    {\n      \"pattern\": \"repos.hashrock.info/*\",\n      \"zone_name\": \"hashrock.info\"\n    }\n  ],\n  \"workers_dev\": false,\n  \"r2_buckets\": [\n    {\n      \"binding\": \"IMAGES\",\n      \"bucket_name\": \"hashrock-repos-images\"\n    }\n  ],\n  \"d1_databases\": [\n    {\n      \"binding\": \"DB\",\n      \"database_name\": \"hashrock-repos-db\",\n      \"database_id\": \"a8f5ed42-3464-4556-b33b-d958f07a130d\",\n      \"migrations_dir\": \"app/db/migrations\",\n      \"migrations_table\": \"d1_migrations\"\n    }\n  ],\n  \"account_id\": \"1705822b8e7fa963d60ac9855493cbfb\",\n  \"preview_urls\": false\n}\n"
 }
