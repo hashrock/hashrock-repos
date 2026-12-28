@@ -18,11 +18,13 @@ export default function SyncButton() {
       const data = (await res.json()) as {
         synced?: number;
         deleted?: number;
+        logosAdded?: number;
         error?: string;
       };
       if (res.ok) {
         const deletedPart = data.deleted ? `, deleted ${data.deleted}` : "";
-        setMessage(`Synced ${data.synced} repositories${deletedPart}`);
+        const logosPart = data.logosAdded ? `, added ${data.logosAdded} logos` : "";
+        setMessage(`Synced ${data.synced} repositories${deletedPart}${logosPart}`);
         setTimeout(() => location.reload(), 1000);
       } else {
         setMessage(`Error: ${data.error}`);

@@ -1,5 +1,5 @@
 import { drizzle, type DrizzleD1Database } from "drizzle-orm/d1";
-import { and, asc, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import {
   repositories,
   tags,
@@ -257,6 +257,46 @@ export async function listRepos(
     ...repo,
     tags: tagsByRepoId.get(repo.id) ?? [],
   }));
+}
+
+/**
+ * ロゴが未設定で、公開トップにロゴの出るリポジトリ (star か kanban タグが付いたもの)。
+ *
+ * private は含めない。ファイルの中身を、本人が見ないまま公開することになるため。
+ * star 付き → 更新が新しい順に並べる。
+ */
+export async function listReposMissingLogo(d1: D1Database) {
+  const repos = await listRepos(d1);
+  return repos
+    .filter(
+      (r) =>
+        !r.logoSvg &&
+        (r.star ||
+          r.tags.some((t) => (KANBAN_COLUMNS as readonly string[]).includes(t)))
+    )
+    .sort(
+      (a, b) =>
+        Number(b.star ?? false) - Number(a.star ?? false) ||
+        b.updatedAt.localeCompare(a.updatedAt)
+    );
+}
+
+/**
+ * ロゴが未設定のときだけ入れる。入れたら true。
+ * 同期中に管理画面で入れられたロゴを上書きしないよう、条件は UPDATE 側に持つ。
+ */
+export async function fillRepoLogo(
+  d1: D1Database,
+  repoId: number,
+  logoSvg: string
+): Promise<boolean> {
+  const updated = await getDb(d1)
+    .update(repositories)
+    .set({ logoSvg })
+    .where(and(eq(repositories.id, repoId), isNull(repositories.logoSvg)))
+    .returning({ id: repositories.id })
+    .all();
+  return updated.length > 0;
 }
 
 export async function getRepoById(d1: D1Database, repoId: number) {
