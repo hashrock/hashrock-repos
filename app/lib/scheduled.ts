@@ -65,7 +65,7 @@ async function runRepoSync(env: Bindings, deps: ScheduledDeps) {
   }
   try {
     const { data } = await deps.syncReposFromGitHub(env.DB, env.GITHUB_TOKEN, CRON_SYNC_USERNAME);
-    console.log(`repo sync: synced ${data.synced}, deleted ${data.deleted}`);
+    console.log(`repo sync: synced ${data.synced}, deleted ${data.deleted}, logos added ${data.logosAdded}`);
   } catch (e) {
     console.error("repo sync failed:", e);
   }

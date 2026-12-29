@@ -1,3 +1,5 @@
+import type { RepoTreeEntry } from "./repo-logo";
+
 export interface GitHubRepo {
   id: number;
   name: string;
@@ -161,4 +163,60 @@ export async function updateRepoTopics(
   if (!res.ok) {
     throw new Error(`GitHub API error: ${res.status} ${res.statusText}`);
   }
+}
+
+/**
+ * 既定ブランチの全ファイルの一覧。1 リクエストで全階層が返る。
+ *
+ * 巨大なリポジトリでは GitHub が一覧を途中で切る (truncated)。ロゴを探す用途では
+ * 返ってきた分だけで足りるので、続きは取りに行かない。
+ */
+export async function fetchRepoTree(
+  token: string,
+  fullName: string
+): Promise<RepoTreeEntry[]> {
+  const res = await fetch(
+    `https://api.github.com/repos/${fullName}/git/trees/HEAD?recursive=1`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github+json",
+        "User-Agent": "hashrock-repos",
+      },
+    }
+  );
+
+  // コミットが 1 つも無いリポジトリは 409 になる。ファイルが無いのと同じ
+  if (res.status === 409) {
+    return [];
+  }
+  if (!res.ok) {
+    throw new Error(`GitHub API error: ${res.status} ${res.statusText}`);
+  }
+
+  const data: { tree: RepoTreeEntry[] } = await res.json();
+  return data.tree;
+}
+
+/** ファイルの中身をテキストで取る */
+export async function fetchRepoBlob(
+  token: string,
+  fullName: string,
+  sha: string
+): Promise<string> {
+  const res = await fetch(
+    `https://api.github.com/repos/${fullName}/git/blobs/${sha}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/vnd.github.raw+json",
+        "User-Agent": "hashrock-repos",
+      },
+    }
+  );
+
+  if (!res.ok) {
+    throw new Error(`GitHub API error: ${res.status} ${res.statusText}`);
+  }
+  return res.text();
 }

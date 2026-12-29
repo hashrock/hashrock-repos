@@ -11,6 +11,8 @@ import { githubRepo } from "./github-fixtures";
 
 vi.mock("../db", () => ({
   syncRepos: vi.fn(),
+  listReposMissingLogo: vi.fn(async () => []),
+  fillRepoLogo: vi.fn(),
   getRepoById: vi.fn(),
   updateRepoTags: vi.fn(),
   addTagsToRepo: vi.fn(),
@@ -20,6 +22,8 @@ vi.mock("../db", () => ({
 
 vi.mock("../github", () => ({
   fetchUserRepos: vi.fn(),
+  fetchRepoTree: vi.fn(),
+  fetchRepoBlob: vi.fn(),
   updateRepoTopics: vi.fn(),
   updateRepoDescription: vi.fn(),
   archiveRepo: vi.fn(),
@@ -81,7 +85,7 @@ describe("syncReposFromGitHub", () => {
 
     expect(fetchUserRepos).toHaveBeenCalledWith("token", "user");
     expect(syncRepos).toHaveBeenCalledWith(mockD1, mockRepos);
-    expect(result).toEqual({ data: { synced: 1, deleted: 0 } });
+    expect(result).toEqual({ data: { synced: 1, deleted: 0, logosAdded: 0 } });
   });
 });
 

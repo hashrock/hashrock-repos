@@ -87,16 +87,38 @@ export default function RepoEditor({ repo }: Props) {
     setDescriptionSaved(true);
   };
 
-  const saveLogoSvg = async () => {
-    if (logoSvg === (savedLogoSvg ?? "")) return;
+  const saveLogoSvg = async (svg: string) => {
+    if (svg === (savedLogoSvg ?? "")) return;
     setLogoError("");
-    const { ok, data } = await patch({ logoSvg });
+    const { ok, data } = await patch({ logoSvg: svg });
     if (ok) {
       // サーバ側でサニタイズされた結果を正とする
       setSavedLogoSvg(data.logoSvg ?? null);
       setLogoSvg(data.logoSvg ?? "");
     } else {
       setLogoError(data.error ?? "保存に失敗しました");
+    }
+  };
+
+  // 保存先は貼り付けと同じテキスト列。ファイルは中身を読むだけで、アップロード先は持たない
+  const handleLogoFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      if (text.trim() === "") {
+        // 空文字の保存は「削除」の意味になるので、送らずに止める
+        setLogoError("ファイルが空です");
+        return;
+      }
+      setLogoSvg(text);
+      await saveLogoSvg(text);
+    } catch {
+      setLogoError("ファイルを読み込めませんでした");
+    } finally {
+      input.value = "";
     }
   };
 
@@ -397,7 +419,7 @@ export default function RepoEditor({ repo }: Props) {
                 setLogoSvg((e.target as HTMLTextAreaElement).value);
                 setLogoError("");
               }}
-              onBlur={saveLogoSvg}
+              onBlur={() => saveLogoSvg(logoSvg)}
               rows={5}
               placeholder='<svg viewBox="0 0 24 24">...</svg>'
               className="w-full px-3 py-2 border rounded font-mono text-xs outline-none focus:border-blue-400"
@@ -421,11 +443,20 @@ export default function RepoEditor({ repo }: Props) {
                 </button>
               )}
             </div>
+            <input
+              type="file"
+              accept=".svg,image/svg+xml"
+              aria-label="ロゴの SVG ファイル"
+              onChange={handleLogoFile}
+              disabled={saveState === "saving"}
+              className="text-sm mt-2"
+            />
             {logoError && (
               <p className="text-xs text-red-600 mt-1">{logoError}</p>
             )}
             <p className="text-xs text-gray-400 mt-1">
-              script・イベントハンドラ・外部参照は保存時に除去されます
+              script・イベントハンドラ・外部参照は保存時に除去されます。未設定のままなら、公開中の
+              public リポジトリは同期時にリポジトリ内の logo.svg などを自動で入れます
             </p>
           </div>
         </div>

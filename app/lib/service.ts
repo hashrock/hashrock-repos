@@ -1,5 +1,7 @@
 import {
   syncRepos,
+  listReposMissingLogo,
+  fillRepoLogo,
   getRepoById,
   updateRepoTags,
   addTagsToRepo,
@@ -9,10 +11,13 @@ import {
 import { normalizeTagList } from "./tags";
 import {
   fetchUserRepos,
+  fetchRepoTree,
+  fetchRepoBlob,
   updateRepoTopics,
   updateRepoDescription,
   archiveRepo,
 } from "./github";
+import { acceptLogo, findLogoCandidates } from "./repo-logo";
 
 export interface ServiceResult<T> {
   data: T;
@@ -23,10 +28,59 @@ export async function syncReposFromGitHub(
   d1: D1Database,
   token: string,
   username: string
-): Promise<ServiceResult<{ synced: number; deleted: number }>> {
+): Promise<ServiceResult<{ synced: number; deleted: number; logosAdded: number }>> {
   const repos = await fetchUserRepos(token, username);
   const data = await syncRepos(d1, repos);
-  return { data };
+  const logosAdded = await fillMissingLogos(d1, token);
+  return { data: { ...data, logosAdded } };
+}
+
+/** 1 回の同期でロゴを探すリポジトリの上限。Workers の外部リクエスト数の制限に収めるため */
+export const MAX_LOGO_LOOKUPS = 30;
+const LOGO_LOOKUP_CONCURRENCY = 5;
+
+/**
+ * ロゴが未設定のリポジトリについて、リポジトリ内の SVG を探して入れる。
+ *
+ * 既にあるロゴは手で入れたものかもしれないので触らない。ロゴは飾りなので、
+ * 取得に失敗しても記録だけ残して同期は成功のままにする (次の同期でまた探す)。
+ */
+async function fillMissingLogos(d1: D1Database, token: string): Promise<number> {
+  let added = 0;
+  try {
+    const targets = (await listReposMissingLogo(d1)).slice(0, MAX_LOGO_LOOKUPS);
+    for (let i = 0; i < targets.length; i += LOGO_LOOKUP_CONCURRENCY) {
+      const chunk = targets.slice(i, i + LOGO_LOOKUP_CONCURRENCY);
+      const results = await Promise.all(
+        chunk.map(async (repo) => {
+          try {
+            const logo = await findRepoLogo(token, repo);
+            return logo !== null && (await fillRepoLogo(d1, repo.id, logo));
+          } catch (e) {
+            console.error(`logo lookup failed (repo ${repo.id}):`, e);
+            return false;
+          }
+        })
+      );
+      added += results.filter(Boolean).length;
+    }
+  } catch (e) {
+    console.error("logo lookup failed:", e);
+  }
+  return added;
+}
+
+/** 候補を優先順に最大 3 つまで開き、使える最初のものを返す */
+async function findRepoLogo(
+  token: string,
+  repo: { name: string; fullName: string }
+): Promise<string | null> {
+  const tree = await fetchRepoTree(token, repo.fullName);
+  for (const { sha } of findLogoCandidates(tree, repo.name).slice(0, 3)) {
+    const logo = acceptLogo(await fetchRepoBlob(token, repo.fullName, sha));
+    if (logo !== null) return logo;
+  }
+  return null;
 }
 
 export async function updateRepoTagsWithSync(

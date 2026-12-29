@@ -155,10 +155,28 @@ export function toStandaloneSvg(svg: string): string {
   return svg.replace(/^<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');
 }
 
+/**
+ * ファイルとして保存された SVG の、<svg> より前と </svg> より後ろにあるものを外す。
+ * 描画ソフトの書き出しには XML 宣言・DOCTYPE・コメントが付くことが多い。
+ */
+export function stripSvgProlog(input: string): string {
+  let svg = input.replace(/^\uFEFF/, "").trim();
+  for (;;) {
+    const next = svg
+      .replace(/^<\?[\s\S]*?\?>/, "")
+      .replace(/^<!--[\s\S]*?-->/, "")
+      .replace(/^<!DOCTYPE[^>[]*(?:\[[^\]]*\])?[^>]*>/i, "")
+      .trim();
+    if (next === svg) break;
+    svg = next;
+  }
+  return svg.replace(/(<\/svg>)(?:\s*<!--(?:(?!-->)[\s\S])*-->)+$/i, "$1");
+}
+
 /** 空文字・空白のみは「未設定」として null にする */
 export function normalizeLogoSvg(input: string | null): string | null {
   if (input === null || input.trim() === "") {
     return null;
   }
-  return sanitizeSvg(input);
+  return sanitizeSvg(stripSvgProlog(input));
 }
